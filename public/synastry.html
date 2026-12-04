@@ -196,7 +196,10 @@ const SIGNS=['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio',
 function mod360(x){return((x%360)+360)%360;}
 function toRad(d){return d*DEG;}
 function toDeg(r){return r*RAD;}
-function jdn(year,month,day,hour=0,min=0){const D=day+(hour+min/60)/24,A=Math.floor(year/100),B=2-A+Math.floor(A/4);return Math.floor(365.25*(year+4716))+Math.floor(30.6001*(month+1))+D+B-1524.5;}
+// Meeus ch. 7. January and February count as months 13 and 14 of the previous
+// year — without that shift the formula lands 1–3 days early for every Jan/Feb
+// date, which moved a natal Moon by up to 39° for anyone born in those months.
+function jdn(year,month,day,hour=0,min=0){const D=day+(hour+min/60)/24;let y=year,mo=month;if(mo<=2){y-=1;mo+=12;}const A=Math.floor(y/100),B=2-A+Math.floor(A/4);return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(mo+1))+D+B-1524.5;}
 function julianCenturies(jd){return(jd-2451545)/36525;}
 function sunLongitude(T){const L0=mod360(280.46646+36000.76983*T),M=mod360(357.52911+35999.05029*T),mr=toRad(M),C=(1.914602-0.004817*T)*Math.sin(mr)+(0.019993-0.000101*T)*Math.sin(2*mr),om=mod360(125.04-1934.136*T);return mod360(L0+C-0.00569-0.00478*Math.sin(toRad(om)));}
 function moonLongitude(T){const T2=T*T,T3=T2*T,T4=T3*T,D=mod360(297.8502+445267.1115*T-0.00163*T2+T3/545868-T4/113065000),M=mod360(357.5291+35999.0503*T-0.0001559*T2),Mp=mod360(134.9634+477198.8676*T+0.008997*T2+T3/69699-T4/14712000),F=mod360(93.2721+483202.0175*T-0.0034029*T2),L=mod360(218.3165+481267.8813*T),Dr=toRad(D),Mr=toRad(M),Mpr=toRad(Mp),Fr=toRad(F);let lon=L;const terms=[[6.288774,Mpr],[1.274027,2*Dr-Mpr],[0.658314,2*Dr],[0.213618,2*Mpr],[-0.185116,Mr],[-0.114332,2*Fr],[0.058793,2*Dr-2*Mpr],[0.057066,2*Dr-Mr-Mpr],[0.053322,2*Dr+Mpr],[0.045758,2*Dr-Mr],[-0.040923,Mr-Mpr],[-0.034720,Dr],[-0.030383,Mr+Mpr],[0.015327,2*Dr-2*Fr],[-0.012528,2*Fr+Mpr],[-0.010980,2*Fr-Mpr],[0.010675,4*Dr-Mpr],[0.010034,3*Mpr],[0.008548,4*Dr-2*Mpr],[-0.007888,2*Dr+Mr-Mpr],[-0.006766,2*Dr+Mr],[-0.005163,Dr-Mpr],[0.004987,Dr+Mr],[0.004036,2*Dr-Mr+Mpr],[0.003994,2*Dr+2*Mpr],[0.003861,4*Dr],[0.003665,2*Dr-3*Mpr],[-0.002689,Mr-2*Mpr],[-0.002602,2*Dr-2*Fr+Mpr]];for(const[a,angle]of terms)lon+=a*Math.sin(angle);return mod360(lon);}
@@ -301,7 +304,7 @@ function scoreBand(total) {
 // The top of the scale: the sum of the six category caps. Every axis, label
 // and denominator reads it from here, so raising a cap cannot leave a chart
 // still plotted against a stale 100.
-const SCORE_MAX = 129;
+const SCORE_MAX = 125;
 
 function orbFactor(r){return Math.cos(r*Math.PI/2);}
 // Per-body orb allowances: luminaries speak loudest, calculated points whisper.
@@ -832,7 +835,14 @@ function scoreDateTime(jd, wN, mN, wLat, wLng) {
     categories.push({name:'V · Composite & Midpoint Activations',points:catPts,maxPoints:12,items});
   }
 
-  // ── CAT 6: Sky Conditions (max 10) ───────────────────────
+  // ── CAT 6: Sky Conditions (max 6) ────────────────────────
+  // The cap is 6, not 10, because 6 is what this category can actually pay.
+  // Its four positive items top out at 2.5 + 3.5 + 1.5 + 1.5 = 9 even with
+  // impossible geometry, and across the whole 1800–2050 span of the ephemeris
+  // the real sky never clears 6.0: a nodal contact never coincides with Venus
+  // in Aries/Scorpio, Mars in Taurus/Libra and an exact Neptune–Venus
+  // conjunction. A cap of 10 put four points on the gauge that no date could
+  // ever earn, so the top of the scale was unreachable by construction.
   {
     const items = []; let pts = 0;
     // Dignity is NOT awarded here. It says how well a planet can act, so it
@@ -874,8 +884,8 @@ function scoreDateTime(jd, wN, mN, wLat, wLng) {
     if (!items.length) items.push({label:'Sky conditions neutral',pts:0,max:0,isUniversal:true,
       rationale:'No Saturn restraint, no Neptune glamour, no nodal contact — the sky neither helps nor hinders'});
 
-    const catPts=r1(Math.min(pts,10)); grandTotal+=catPts;
-    categories.push({name:'VI · Sky Conditions',points:catPts,maxPoints:10,items});
+    const catPts=r1(Math.min(pts,6)); grandTotal+=catPts;
+    categories.push({name:'VI · Sky Conditions',points:catPts,maxPoints:6,items});
   }
 
   // ── CAT 7: Retrograde Flags ──────────────────────────────────
@@ -1282,8 +1292,8 @@ async function applyBirth() {
 }
 
 // Julian Day at 00:00 UTC of today — the search window always starts from the
-// current date. Computed from the Unix epoch (not jdn(), which is off by one in
-// Jan/Feb) so it stays correct whenever the page is loaded.
+// current date. Read from the Unix epoch rather than built from calendar fields,
+// so it stays correct whenever the page is loaded.
 function currentBaseJD() {
   return Math.floor(Date.now() / 86400000) + 2440587.5;
 }
