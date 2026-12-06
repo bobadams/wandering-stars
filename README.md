@@ -27,7 +27,7 @@ docroot and cannot be fetched. Same arrangement as `/kundali/` and
 
 Pushing to `main` is the deploy. A launchd agent on the mac mini
 (`~/Library/LaunchAgents/ong.slamad.wandering-stars-deploy.plist`, running
-`~/.local/bin/wandering-stars-autodeploy.sh` every 2 min) fetches origin/main
+`~/Sites/infra/bin/wandering-stars-autodeploy.sh` every 2 min) fetches origin/main
 and fast-forwards the served checkout at `~/Sites/wandering-stars`. It is
 fast-forward-only, so a dirty or diverged checkout is left untouched rather
 than clobbered. Log: `~/Library/Logs/wandering-stars-deploy.log`.
