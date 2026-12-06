@@ -1,5 +1,5 @@
 #!/bin/sh
-# Pull the scoring engine out of ../public/synastry.html into a node module.
+# Pull the scoring engine out of ../public/synastry/index.html into a node module.
 #
 # Everything from the astronomy constants down to the end of scoreDateTime() is
 # pure computation with no DOM in it, so it runs unchanged under node once the
@@ -8,7 +8,7 @@
 #
 #   ./extract.sh && node ceiling.js
 set -e
-SRC="${1:-../public/synastry.html}"
+SRC="${1:-../public/synastry/index.html}"
 OUT="${2:-engine.js}"
 
 awk '

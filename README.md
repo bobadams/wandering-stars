@@ -6,20 +6,20 @@ approximate Keplerian elements (Standish), valid 1800–2050 — and nothing abo
 
 | Page | Served at | What it is |
 |---|---|---|
-| `public/planets.html` | https://slamado.ng/planets.html | Geocentric planetary ephemeris wheel. Shareable `?t=<ms>` permalinks encode the displayed moment. |
-| `public/synastry.html` | https://slamado.ng/synastry.html | Synastry and transit reading: scores a couple's chart against the next sixty evenings and names the peak hour. |
+| `public/planets/` | https://slamado.ng/planets/ | Geocentric planetary ephemeris wheel. Shareable `?t=<ms>` permalinks encode the displayed moment. |
+| `public/synastry/` | https://slamado.ng/synastry/ | Synastry and transit reading: scores a couple's chart against the next sixty evenings and names the peak hour. |
 
 ## Layout
 
 ```
-public/      the docroot — only these two files are reachable over HTTP
+public/      the docroot — only planets/ and synastry/ are reachable over HTTP
 analysis/    score-ceiling study for the synastry page (node, no deps)
 backups/     local .bak snapshots (gitignored, never served)
 ```
 
 Routing lives in the infra repo, not here:
-`~/Sites/infra/nginx/sites/wandering-stars.conf` points both exact-match
-locations at `public/`, so `README.md`, `analysis/` and `.git/` sit outside the
+`~/Sites/infra/nginx/sites/wandering-stars.conf` points `/planets/` and
+`/synastry/` at their folders under `public/`, so `README.md`, `analysis/` and `.git/` sit outside the
 docroot and cannot be fetched. Same arrangement as `/kundali/` and
 `/codebridge/`.
 

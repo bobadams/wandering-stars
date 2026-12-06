@@ -1,6 +1,6 @@
 # Score ceiling analysis
 
-Can the sexual-chemistry score on `/synastry.html` reach the top of its scale?
+Can the sexual-chemistry score on `/synastry/` reach the top of its scale?
 No — and this is the work that showed why, kept so the answer can be re-checked
 whenever the scoring changes.
 
@@ -8,7 +8,7 @@ whenever the scoring changes.
 ./extract.sh && node ceiling.js        # add --fine for 6-hourly steps
 ```
 
-`extract.sh` lifts the scoring engine out of `../public/synastry.html` into
+`extract.sh` lifts the scoring engine out of `../public/synastry/index.html` into
 `engine.js` (generated, gitignored) by marker rather than line number, stubbing
 the two page globals it reads. `ceiling.js` then walks the real ephemeris.
 
